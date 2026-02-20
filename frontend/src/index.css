@@ -1,0 +1,30 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@700;800&family=Fira+Code:wght@400&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    @apply font-sans text-text-primary;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-bg-main min-h-screen;
+  }
+  * {
+    @apply box-border;
+  }
+}
+
+@layer components {
+  /* Focus ring — WCAG 2.1 AA */
+  .focus-ring {
+    @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2;
+  }
+
+  /* Scrollbar */
+  .scrollbar-thin::-webkit-scrollbar { width: 4px; height: 4px; }
+  .scrollbar-thin::-webkit-scrollbar-track { @apply bg-bg-surface rounded-full; }
+  .scrollbar-thin::-webkit-scrollbar-thumb { @apply bg-accent-light rounded-full; }
+}

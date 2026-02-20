@@ -1,0 +1,44 @@
+const mongoose = require('mongoose');
+const bcrypt = require('bcryptjs');
+
+const { Schema } = mongoose;
+
+const UserSchema = new Schema({
+    name: { type: String, required: true, trim: true },
+    email: { type: String, required: true, unique: true, lowercase: true },
+    password: { type: String },                        // null for OAuth users
+    oauthProvider: { type: String, enum: ['google', 'facebook', null], default: null },
+    oauthId: { type: String },
+    avatar: { type: String },                        // Cloudinary URL
+    profile: {
+        age: { type: Number },
+        gender: { type: String, enum: ['male', 'female', 'non-binary', 'prefer-not'] },
+        height: { type: Number },                      // cm
+        weight: { type: Number },                      // kg
+        goal: { type: String, enum: ['weight-loss', 'muscle-gain', 'endurance', 'maintenance'] },
+        fitnessLevel: { type: String, enum: ['beginner', 'intermediate', 'advanced'] },
+        location: { type: String, enum: ['home', 'gym'] },
+        equipment: [{ type: String }],                    // ['dumbbells', 'resistance-bands', ...]
+        timePerWorkout: { type: Number },                      // minutes
+    },
+    role: { type: String, enum: ['user', 'admin'], default: 'user' },
+    onboardingComplete: { type: Boolean, default: false },
+    workoutPlan: { type: Object },
+    savedWorkouts: [{ type: Schema.Types.ObjectId, ref: 'Workout' }],
+    savedMeals: [{ type: Schema.Types.ObjectId, ref: 'Meal' }],
+    createdAt: { type: Date, default: Date.now },
+}, { timestamps: true });
+
+// Hash password before save
+UserSchema.pre('save', async function (next) {
+    if (!this.isModified('password') || !this.password) return next();
+    this.password = await bcrypt.hash(this.password, 12);
+    next();
+});
+
+// Compare passwords
+UserSchema.methods.matchPassword = async function (entered) {
+    return bcrypt.compare(entered, this.password);
+};
+
+module.exports = mongoose.model('User', UserSchema);
